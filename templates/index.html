@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Market Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Stock Market Dashboard</h1>
+
+        <!-- Stock Search Form -->
+        <form action="/" method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="symbol"
+                placeholder="Enter stock symbol (e.g. MSFT)"
+                value="{{ stock.symbol }}"
+                required
+            >
+
+            <button type="submit">Search Stock</button>
+
+        </form>
+
+        <!-- Stock Information -->
+        <div class="card">
+
+            <h2>Stock Information</h2>
+
+            <p style="margin-bottom: 20px; color: #64748b;">
+                Data Source:
+                <strong>{{ stock.data_source }}</strong>
+            </p>
+
+            <div class="stock-info">
+
+                <div class="info-box">
+                    <p>Stock Symbol</p>
+                    <h3>{{ stock.symbol }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Closing Price</p>
+                    <h3>${{ "%.2f"|format(stock.price) }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Highest Price</p>
+                    <h3>${{ "%.2f"|format(stock.high) }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Lowest Price</p>
+                    <h3>${{ "%.2f"|format(stock.low) }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Trading Volume</p>
+                    <h3>{{ stock.volume }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Last Updated</p>
+                    <h3>{{ stock.date }}</h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Price Change</p>
+                    <h3 class="{{ 'positive' if stock.change >= 0 else 'negative' }}">
+                        ${{ "%.2f"|format(stock.change) }}
+                    </h3>
+                </div>
+
+                <div class="info-box">
+                    <p>Percentage Change</p>
+                    <h3 class="{{ 'positive' if stock.percentage_change >= 0 else 'negative' }}">
+                        {{ "%.2f"|format(stock.percentage_change) }}%
+                    </h3>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Stock Price Chart -->
+        <div class="card" style="margin-top: 25px;">
+
+            <h2>Stock Price History</h2>
+
+            {{ chart | safe }}
+
+        </div>
+
+        <!-- Historical Stock Data Table -->
+        <div class="card" style="margin-top: 25px;">
+
+            <h2>Last 10 Days Stock Data</h2>
+
+            <div class="table-container">
+                {{ table | safe }}
+            </div>
+
+            <!-- CSV Download Button -->
+            <div style="margin-top: 20px; text-align: center;">
+
+                <a
+                    href="{{ url_for('download_csv', symbol=stock.symbol) }}"
+                    class="download-btn"
+                >
+                    Download CSV
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
